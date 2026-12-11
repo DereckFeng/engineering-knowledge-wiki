@@ -1,0 +1,29 @@
+name: Engineering Wiki checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12"]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the standalone package
+        run: python -m pip install --no-deps .
+      - name: Run regressions
+        run: python -m unittest discover -s tests -v
+      - name: Exercise the installed command
+        run: |
+          engineering-wiki --db ci-demo.sqlite demo
+          engineering-wiki --db ci-demo.sqlite query "Stefan Boltzmann" --include-candidates

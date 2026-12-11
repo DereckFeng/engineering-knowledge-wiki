@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "run_id": "demo-codata-2022",
+  "sources": [
+    {
+      "id": "codata-sigma",
+      "title": "NIST CODATA Fundamental Physical Constants",
+      "edition": "2022",
+      "file": "codata-2022.txt",
+      "url": "https://physics.nist.gov/cuu/Constants/Table/allascii.txt",
+      "sha256": "c0cb01c886cee0e0858a6140f297d854f2556167ed2461c35b01b2cb6e0016f8",
+      "original_sha256": "77fb90e66c40db3e6eb16630bc9c88e4c7c8beddbe5e71be406f2f26e3f67e67",
+      "first_original_line": 334
+    }
+  ],
+  "claims": [
+    {
+      "id": "sigma",
+      "topic": "radiation-constant",
+      "title": "Stefan–Boltzmann constant",
+      "statement": "Stefan–Boltzmann constant",
+      "aliases": [
+        "斯特藩-玻尔兹曼常数",
+        "斯蒂芬-玻尔兹曼常数",
+        "热辐射常数",
+        "辐射换热"
+      ],
+      "measurement": {
+        "literal": "5.670 374 419... e-8     (exact)                  W m^-2 K^-4",
+        "evidence": 0
+      },
+      "conditions": [
+        {
+          "text": "(exact)",
+          "evidence": 0
+        }
+      ],
+      "evidence": [
+        {
+          "source": "codata-sigma",
+          "start": 1,
+          "quote": "Stefan-Boltzmann constant                                   5.670 374 419... e-8     (exact)                  W m^-2 K^-4"
+        }
+      ]
+    }
+  ]
+}

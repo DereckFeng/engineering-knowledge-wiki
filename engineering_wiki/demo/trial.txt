@@ -1,0 +1,3 @@
+Synthetic teaching example.
+Mesh comparison in this example: 1,358,950 versus 1,686,138 cells at identical boundary conditions.
+Difference between these two meshes: < 3%.

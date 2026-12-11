@@ -1,0 +1,10 @@
+{
+  "name": "engineering-knowledge-wiki",
+  "version": "0.1.0",
+  "description": "Find, trace, and compare source-backed engineering claims in a local Wiki.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Engineering Knowledge Wiki",
+    "shortDescription": "Query local engineering evidence, conditions, and versions."
+  }
+}

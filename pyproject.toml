@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "engineering-knowledge-wiki"
+version = "0.1.0"
+description = "Local engineering evidence ledger with citations, review status and source revisions"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+
+[project.scripts]
+engineering-wiki = "engineering_wiki.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["engineering_wiki*"]
+
+[tool.setuptools.package-data]
+engineering_wiki = ["demo/*.json", "demo/*.txt"]

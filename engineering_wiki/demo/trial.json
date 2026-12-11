@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "run_id": "demo-synthetic-trial",
+  "sources": [
+    {
+      "id": "trial",
+      "title": "Synthetic CFD mesh sensitivity example",
+      "edition": "1",
+      "file": "trial.txt",
+      "sha256": "27400dc2d867869859bee6d6f523efe6e3ab1be0baf3e47c986f607525de3430"
+    }
+  ],
+  "claims": [
+    {
+      "id": "mesh-delta",
+      "topic": "mesh-study",
+      "title": "Mesh sensitivity (synthetic example)",
+      "statement": "Difference between the two mesh results",
+      "aliases": [
+        "网格差异",
+        "网格无关性"
+      ],
+      "measurement": {
+        "literal": "< 3%",
+        "evidence": 1
+      },
+      "conditions": [
+        {
+          "text": "1,358,950 versus 1,686,138 cells at identical boundary conditions",
+          "evidence": 0
+        }
+      ],
+      "evidence": [
+        {
+          "source": "trial",
+          "start": 2,
+          "quote": "Mesh comparison in this example: 1,358,950 versus 1,686,138 cells at identical boundary conditions."
+        },
+        {
+          "source": "trial",
+          "start": 3,
+          "quote": "Difference between these two meshes: < 3%."
+        }
+      ]
+    }
+  ]
+}

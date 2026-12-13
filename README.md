@@ -41,7 +41,34 @@ The public edition takes UTF-8 source text and a JSON evidence bundle. The impor
 
 Review status records a human approval via `--reviewed-by NAME`. Mechanical validation and human approval are separate actions. A batch without a recorded approval enters as candidates. Queries can include candidates and history explicitly.
 
-Search uses SQLite FTS5 and user-supplied aliases. PDF extraction, unit conversion, independent semantic review and automatic model inference are outside the v0.1 data path.
+Search uses SQLite FTS5 and user-supplied aliases. People author and review the questions, interpretation of figures, and operating limits.
+
+## Review technical courses
+
+Use PowerShell 7 with desktop PowerPoint on Windows for the first step. Keep the exported material local.
+
+```powershell
+./scripts/Export-PptEvidence.ps1 -Path lesson.ppt -Output slides -RenderAll
+engineering-wiki --db candidate.sqlite import-course course.json
+engineering-wiki --db candidate.sqlite export review.md --format review --include-candidates
+```
+
+The manifest refers to local files under its directory. A minimal example uses one two-slide lesson.
+
+```json
+{
+  "schema": 1, "run_id": "course-review-1",
+  "decks": [{"original": "lesson.ppt", "extract": "slides/lesson.json", "annotations": "notes.json",
+             "excluded": [{"page": 1, "reason": "Cover"}]}],
+  "questions": [{"id": "q001", "topic": "units", "question": "What does the horizontal axis measure?",
+                 "answer": "The example plots elapsed time in seconds.",
+                 "references": [{"deck": "lesson", "pages": [2]}]}]
+}
+```
+
+Set `notes.json` to `{"source_id":"lesson","source_title":"Example lesson","edition":"1"}` for native text. For image-only slides, supply `transcriptions`, `ocr_transcriptions` or `figure_descriptions` arrays of objects such as `{"page":2,"lines":["Elapsed time (s)"]}`. A question can reference several pages and decks. Each page must be cited or explicitly excluded. This check detects unaccounted pages. Review the individual facts, missing context and figures separately.
+
+After human approval, export current approved questions with `engineering-wiki --db approved.sqlite export pairs.jsonl --format pairs`. Each line contains one user and one assistant message. This export rejects candidate and history options.
 
 ## Codex entry point
 

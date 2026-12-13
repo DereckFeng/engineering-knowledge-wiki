@@ -1,10 +1,10 @@
 {
   "name": "engineering-knowledge-wiki",
-  "version": "0.1.0",
-  "description": "Find, trace, and compare source-backed engineering claims in a local Wiki.",
+  "version": "0.2.0",
+  "description": "Organize technical courses into traceable question-answer pairs, check slide coverage and export review sheets.",
   "skills": "./skills/",
   "interface": {
     "displayName": "Engineering Knowledge Wiki",
-    "shortDescription": "Query local engineering evidence, conditions, and versions."
+    "shortDescription": "Build and review source-backed engineering Q&A across slides."
   }
 }

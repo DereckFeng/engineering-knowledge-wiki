@@ -8,6 +8,8 @@ from pathlib import Path
 
 from . import store
 from .bundle import HEX, identifier, load_bundle, text
+from .slides import slide_bundle
+from .questions import course_bundle, export_questions
 
 DEMO_DIR = Path(__file__).with_name("demo")
 
@@ -28,8 +30,15 @@ def build_parser():
     sub = parser.add_subparsers(dest="command", required=True)
     ingest = sub.add_parser("import-bundle", help="Verify citations and import a local evidence bundle")
     ingest.add_argument("bundle", type=Path)
-    ingest.add_argument("--supersedes", action="append", default=[], metavar="SOURCE=SHA256")
-    ingest.add_argument("--reviewed-by", metavar="NAME", help="Record the human who approved this import")
+    slides = sub.add_parser("import-slides", help="Import claims anchored to extracted PowerPoint slides")
+    slides.add_argument("original", type=Path, help="Original .ppt or .pptx")
+    slides.add_argument("extract", type=Path, help="JSON produced by Export-PptEvidence.ps1")
+    slides.add_argument("claims", type=Path, help="Claim descriptions and slide/line references")
+    course = sub.add_parser("import-course", help="Check every slide disposition and import one answer per question")
+    course.add_argument("manifest", type=Path)
+    for command in (ingest, slides, course):
+        command.add_argument("--supersedes", action="append", default=[], metavar="SOURCE=SHA256")
+        command.add_argument("--reviewed-by", metavar="NAME", help="Record the human who approved this import")
     query = sub.add_parser("query", help="Search current claims")
     query.add_argument("terms")
     query.add_argument("--limit", type=int, default=10)
@@ -39,7 +48,7 @@ def build_parser():
         command.add_argument("--history", action="store_true")
         if command is not query:
             command.add_argument("output", type=Path)
-            command.add_argument("--format", choices=("markdown", "jsonl"), default="markdown")
+            command.add_argument("--format", choices=("markdown", "jsonl", "review", "pairs"), default="markdown")
     trace = sub.add_parser("trace", help="Show citations, conditions and edition for a claim")
     trace.add_argument("claim")
     source = sub.add_parser("source", help="Save the checked local source bytes")
@@ -77,6 +86,10 @@ def markdown_record(row):
 
 def export(db, args):
     items = store.query(db, topic=args.topic, candidates=args.include_candidates, history=args.history)
+    if args.format in ("review", "pairs"):
+        if args.format == "pairs" and (args.include_candidates or args.history):
+            raise ValueError("Training pairs require current reviewed answers")
+        return export_questions(items, args.output, args.format)
     count = 0
     with args.output.open("x", encoding="utf-8") as handle:
         if args.format == "markdown":
@@ -119,8 +132,14 @@ def demo(db):
 
 
 def run(args):
-    if args.command == "import-bundle":
-        batch = load_bundle(args.bundle)
+    if args.command == "import-course":
+        batch = course_bundle(args.manifest)
+        reviewer = text(args.reviewed_by, "reviewer") if args.reviewed_by is not None else None
+        with store.open_wiki(args.db) as db:
+            return store.import_bundle(db, batch, activation(args.supersedes), reviewer)
+    if args.command in ("import-bundle", "import-slides"):
+        batch = (load_bundle(args.bundle) if args.command == "import-bundle"
+                 else slide_bundle(args.original, args.extract, args.claims))
         reviewer = text(args.reviewed_by, "reviewer") if args.reviewed_by is not None else None
         with store.open_wiki(args.db) as db:
             return store.import_bundle(db, batch, activation(args.supersedes), reviewer)
